@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Equilibrio geométrico | Galería VR</title>
+
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    .info {
+      position: fixed;
+      z-index: 10;
+      top: 12px;
+      left: 12px;
+      padding: 12px 16px;
+      background: rgba(0,0,0,.75);
+      color: white;
+      border-left: 4px solid #e32636;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="info">
+    <strong>EQUILIBRIO GEOMÉTRICO</strong>
+    Galería de arte virtual | Usa W, A, S y D para caminar.
+  </div>
+
+  <a-scene
+    background="color: #111111"
+    renderer="colorManagement: true">
+
+    <!-- Iluminación -->
+    <a-light type="ambient" color="#FFFFFF" intensity="1"></a-light>
+    <a-light type="directional" position="1 4 2" intensity="1.5"></a-light>
+
+    <!-- Piso -->
+    <a-plane
+      position="0 0 0"
+      rotation="-90 0 0"
+      width="20"
+      height="20"
+      color="#333333">
+    </a-plane>
+
+    <!-- Paredes -->
+    <a-box position="0 2 -5"
+      width="12" height="4" depth="0.2"
+      color="#202020"></a-box>
+
+    <a-box position="-6 2 0"
+      width="0.2" height="4" depth="10"
+      color="#202020"></a-box>
+
+    <a-box position="6 2 0"
+      width="0.2" height="4" depth="10"
+      color="#202020"></a-box>
+
+    <a-box position="0 2 5"
+      width="12" height="4" depth="0.2"
+      color="#202020"></a-box>
+
+
+
+    <!-- Escultura 3D original -->
+    <a-entity gltf-model="/fragmentos_identidad_ra/modelos/Untitled.glb"
+      position="0 1.5 -3"
+      scale="0.1 0.1 0.1"
+      rotation="0 0 0">
+    </a-entity>
+
+    <!-- Título de la exposición -->
+    <a-text
+      value="EQUILIBRIO GEOMETRICO"
+      position="-2.2 3.2 -4.8"
+      color="#FFFFFF"
+      width="5">
+    </a-text>
+
+    <!-- Cámara y movimiento -->
+    <a-entity position="0 1.6 2">
+      <a-camera
+        wasd-controls
+        look-controls>
+      </a-camera>
+    </a-entity>
+
+  </a-scene>
+
+</body>
+</html>
