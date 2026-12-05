@@ -3,9 +3,9 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Equilibrio geométrico | Realidad Aumentada</title>
+  <title>Equilibrio geométrico | Prueba AR</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
@@ -23,104 +23,40 @@
       top: 12px;
       left: 12px;
       right: 12px;
-      padding: 12px 15px;
+      padding: 12px;
       background: rgba(0,0,0,.75);
       color: white;
       border-left: 4px solid #e32636;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 14px;
       pointer-events: none;
     }
-
-    .info strong {
-      display: block;
-      font-size: 16px;
-      margin-bottom: 5px;
-    }
   </style>
-
-  <script>
-    AFRAME.registerComponent('centrar-modelo', {
-      init: function () {
-        this.el.addEventListener('model-loaded', () => {
-          const modelo = this.el.getObject3D('mesh');
-
-          if (!modelo) return;
-
-          modelo.updateMatrixWorld(true);
-
-          // Obtener los límites reales de la escultura
-          const caja = new THREE.Box3().setFromObject(modelo);
-
-          if (caja.isEmpty()) return;
-
-          // Convertir el centro y la base a coordenadas locales
-          const inversa = new THREE.Matrix4()
-            .copy(modelo.matrixWorld)
-            .invert();
-
-          const centro = caja.getCenter(new THREE.Vector3())
-            .applyMatrix4(inversa);
-
-          const base = new THREE.Vector3(
-            caja.min.x,
-            caja.min.y,
-            caja.min.z
-          ).applyMatrix4(inversa);
-
-          // Centrar la escultura sobre el marcador
-          modelo.position.x -= centro.x;
-          modelo.position.z -= centro.z;
-          modelo.position.y -= base.y;
-
-          modelo.updateMatrixWorld(true);
-        });
-      }
-    });
-  </script>
 </head>
 
 <body>
 
   <div class="info">
     <strong>EQUILIBRIO GEOMÉTRICO</strong>
-    Realidad aumentada | Apunta la cámara al marcador Hiro.
+    Prueba de cámara y seguimiento del marcador Hiro.
   </div>
 
   <a-scene
     embedded
     vr-mode-ui="enabled: false"
-    renderer="antialias: true; alpha: true; colorManagement: true"
+    renderer="antialias: false; alpha: true; precision: mediump"
     arjs="sourceType: webcam; trackingMethod: best; debugUIEnabled: false;">
 
-    <a-assets timeout="20000">
-      <a-asset-item
-        id="obra"
-        src="modelos/Untitled.glb">
-      </a-asset-item>
-    </a-assets>
+    <a-marker preset="hiro">
 
-    <!-- Marcador de realidad aumentada -->
-    <a-marker
-      preset="hiro"
-      smooth="true"
-      smoothCount="3"
-      smoothTolerance="0.01">
+      <a-box
+        position="0 0.5 0"
+        width="1"
+        height="1"
+        depth="1"
+        material="color: red; shader: flat">
+      </a-box>
 
-      <!-- Punto de anclaje: centro del marcador -->
-      <a-entity position="0 0 0">
-
-        <!-- Modelo 3D -->
-        <a-entity
-          id="modelo3d"
-          gltf-model="#obra"
-          centrar-modelo
-          position="0 0 0"
-          scale="0.025 0.025 0.025"
-          rotation="0 0 0">
-        </a-entity>
-
-      </a-entity>
     </a-marker>
 
     <a-entity camera></a-entity>
