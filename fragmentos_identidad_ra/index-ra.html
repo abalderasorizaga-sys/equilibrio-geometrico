@@ -29,7 +29,6 @@
       border-left: 4px solid #e32636;
       border-radius: 6px;
       font-size: 14px;
-      pointer-events: none;
     }
   </style>
 </head>
@@ -38,24 +37,34 @@
 
   <div class="info">
     <strong>EQUILIBRIO GEOMÉTRICO</strong>
-    Prueba de cámara y seguimiento del marcador Hiro.
+    Prueba de centrado del marcador Hiro.
   </div>
 
   <a-scene
     embedded
     vr-mode-ui="enabled: false"
-    renderer="antialias: false; alpha: true; precision: mediump"
+    renderer="antialias: false; alpha: true"
     arjs="sourceType: webcam; trackingMethod: best; debugUIEnabled: false;">
 
-    <a-marker preset="hiro">
+    <a-marker
+      preset="hiro"
+      smooth="false">
 
-      <a-box
-        position="0 0.5 0"
-        width="1"
-        height="1"
-        depth="1"
-        material="color: red; shader: flat">
-      </a-box>
+      <a-entity position="0 0 0">
+        <a-box
+          position="0 0.5 0"
+          width="0.5"
+          height="0.5"
+          depth="0.5"
+          material="color: red; shader: flat">
+        </a-box>
+
+        <a-sphere
+          position="0 1 0"
+          radius="0.12"
+          material="color: yellow; shader: flat">
+        </a-sphere>
+      </a-entity>
 
     </a-marker>
 
