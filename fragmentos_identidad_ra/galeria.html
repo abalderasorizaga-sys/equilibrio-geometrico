@@ -3,16 +3,22 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
   <title>Equilibrio geométrico | Galería VR</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       overflow: hidden;
       font-family: Arial, sans-serif;
+      touch-action: none;
     }
 
     .info {
@@ -20,11 +26,82 @@
       z-index: 10;
       top: 12px;
       left: 12px;
-      padding: 12px 16px;
+      right: 12px;
+      padding: 12px 15px;
       background: rgba(0,0,0,.75);
       color: white;
       border-left: 4px solid #e32636;
       border-radius: 6px;
+      pointer-events: none;
+      font-size: 13px;
+    }
+
+    .info strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+
+    /* Controles táctiles */
+    .controls {
+      position: fixed;
+      z-index: 20;
+      left: 20px;
+      bottom: 25px;
+      display: grid;
+      grid-template-columns: 55px 55px 55px;
+      grid-template-rows: 55px 55px;
+      gap: 5px;
+    }
+
+    .move-btn {
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 12px;
+      background: rgba(20,20,20,.75);
+      color: white;
+      font-size: 25px;
+      font-weight: bold;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .move-btn:active {
+      background: #e32636;
+    }
+
+    .up {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .left {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    .down {
+      grid-column: 2;
+      grid-row: 2;
+    }
+
+    .right {
+      grid-column: 3;
+      grid-row: 2;
+    }
+
+    .help {
+      position: fixed;
+      z-index: 20;
+      right: 12px;
+      bottom: 25px;
+      color: white;
+      background: rgba(0,0,0,.65);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      max-width: 125px;
+      text-align: center;
       pointer-events: none;
     }
   </style>
@@ -34,16 +111,39 @@
 
   <div class="info">
     <strong>EQUILIBRIO GEOMÉTRICO</strong>
-    Galería de arte virtual | Usa W, A, S y D para caminar.
+    Galería de arte virtual | Explora la exposición.
+  </div>
+
+  <!-- Controles para celular -->
+  <div class="controls">
+    <button class="move-btn up" data-dir="forward">▲</button>
+    <button class="move-btn left" data-dir="left">◀</button>
+    <button class="move-btn down" data-dir="backward">▼</button>
+    <button class="move-btn right" data-dir="right">▶</button>
+  </div>
+
+  <div class="help">
+    Mantén presionadas las flechas para caminar.
+    <br><br>
+    Desliza el dedo para mirar alrededor.
   </div>
 
   <a-scene
     background="color: #111111"
-    renderer="colorManagement: true">
+    renderer="antialias: false; colorManagement: true">
 
     <!-- Iluminación -->
-    <a-light type="ambient" color="#FFFFFF" intensity="1"></a-light>
-    <a-light type="directional" position="1 4 2" intensity="1.5"></a-light>
+    <a-light
+      type="ambient"
+      color="#FFFFFF"
+      intensity="1">
+    </a-light>
+
+    <a-light
+      type="directional"
+      position="1 4 2"
+      intensity="1.5">
+    </a-light>
 
     <!-- Piso -->
     <a-plane
@@ -55,32 +155,47 @@
     </a-plane>
 
     <!-- Paredes -->
-    <a-box position="0 2 -5"
-      width="12" height="4" depth="0.2"
-      color="#202020"></a-box>
+    <a-box
+      position="0 2 -5"
+      width="12"
+      height="4"
+      depth="0.2"
+      color="#202020">
+    </a-box>
 
-    <a-box position="-6 2 0"
-      width="0.2" height="4" depth="10"
-      color="#202020"></a-box>
+    <a-box
+      position="-6 2 0"
+      width="0.2"
+      height="4"
+      depth="10"
+      color="#202020">
+    </a-box>
 
-    <a-box position="6 2 0"
-      width="0.2" height="4" depth="10"
-      color="#202020"></a-box>
+    <a-box
+      position="6 2 0"
+      width="0.2"
+      height="4"
+      depth="10"
+      color="#202020">
+    </a-box>
 
-    <a-box position="0 2 5"
-      width="12" height="4" depth="0.2"
-      color="#202020"></a-box>
-
-
+    <a-box
+      position="0 2 5"
+      width="12"
+      height="4"
+      depth="0.2"
+      color="#202020">
+    </a-box>
 
     <!-- Escultura 3D original -->
-   <a-entity gltf-model="modelos/Untitled.glb"
+    <a-entity
+      gltf-model="modelos/Untitled.glb"
       position="0 1.5 -3"
       scale="0.1 0.1 0.1"
-      rotation="0 0 0">
+      rotation="0 90 0">
     </a-entity>
 
-    <!-- Título de la exposición -->
+    <!-- Título de exposición -->
     <a-text
       value="EQUILIBRIO GEOMETRICO"
       position="-2.2 3.2 -4.8"
@@ -88,15 +203,130 @@
       width="5">
     </a-text>
 
-    <!-- Cámara y movimiento -->
-    <a-entity position="0 1.6 2">
+    <!-- Movimiento y cámara -->
+    <a-entity
+      id="cameraRig"
+      position="0 0 2"
+      mobile-movement>
+
       <a-camera
-        wasd-controls
-        look-controls>
+        position="0 1.6 0"
+        look-controls="touchEnabled: true; mouseEnabled: true">
       </a-camera>
+
     </a-entity>
 
   </a-scene>
+
+  <script>
+    AFRAME.registerComponent('mobile-movement', {
+      init: function () {
+        this.directions = {
+          forward: false,
+          backward: false,
+          left: false,
+          right: false
+        };
+
+        this.speed = 0.004;
+
+        this.camera = document.querySelector('[camera]');
+
+        this.buttons = document.querySelectorAll('.move-btn');
+
+        this.buttons.forEach((button) => {
+          const direction = button.dataset.dir;
+
+          button.addEventListener('pointerdown', (event) => {
+            event.preventDefault();
+            this.directions[direction] = true;
+            button.setPointerCapture(event.pointerId);
+          });
+
+          const stop = () => {
+            this.directions[direction] = false;
+          };
+
+          button.addEventListener('pointerup', stop);
+          button.addEventListener('pointercancel', stop);
+          button.addEventListener('lostpointercapture', stop);
+        });
+
+        this.keyHandler = (event) => {
+          const keys = {
+            KeyW: 'forward',
+            ArrowUp: 'forward',
+            KeyS: 'backward',
+            ArrowDown: 'backward',
+            KeyA: 'left',
+            ArrowLeft: 'left',
+            KeyD: 'right',
+            ArrowRight: 'right'
+          };
+
+          if (keys[event.code]) {
+            this.directions[keys[event.code]] = true;
+          }
+        };
+
+        this.keyUpHandler = (event) => {
+          const keys = {
+            KeyW: 'forward',
+            ArrowUp: 'forward',
+            KeyS: 'backward',
+            ArrowDown: 'backward',
+            KeyA: 'left',
+            ArrowLeft: 'left',
+            KeyD: 'right',
+            ArrowRight: 'right'
+          };
+
+          if (keys[event.code]) {
+            this.directions[keys[event.code]] = false;
+          }
+        };
+
+        window.addEventListener('keydown', this.keyHandler);
+        window.addEventListener('keyup', this.keyUpHandler);
+      },
+
+      tick: function (time, delta) {
+        if (!this.camera || !this.camera.object3D) return;
+
+        const yaw = this.camera.object3D.rotation.y;
+        const step = this.speed * Math.min(delta, 50);
+
+        let forward = 0;
+        let sideways = 0;
+
+        if (this.directions.forward) forward += 1;
+        if (this.directions.backward) forward -= 1;
+        if (this.directions.right) sideways += 1;
+        if (this.directions.left) sideways -= 1;
+
+        const length = Math.hypot(forward, sideways);
+
+        if (length === 0) return;
+
+        forward /= length;
+        sideways /= length;
+
+        const x =
+          (-Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * step;
+
+        const z =
+          (-Math.cos(yaw) * forward - Math.sin(yaw) * sideways) * step;
+
+        this.el.object3D.position.x += x;
+        this.el.object3D.position.z += z;
+      },
+
+      remove: function () {
+        window.removeEventListener('keydown', this.keyHandler);
+        window.removeEventListener('keyup', this.keyUpHandler);
+      }
+    });
+  </script>
 
 </body>
 </html>
