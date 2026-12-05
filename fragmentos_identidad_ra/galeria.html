@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
   <title>Equilibrio geométrico | Galería VR</title>
-
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
   <style>
@@ -63,9 +62,7 @@
       -webkit-user-select: none;
     }
 
-    .move-btn:active {
-      background: #e32636;
-    }
+    .move-btn:active { background: #e32636; }
 
     .up { grid-column: 2; grid-row: 1; }
     .left { grid-column: 1; grid-row: 2; }
@@ -96,7 +93,6 @@
     Galería de arte virtual | Explora la exposición.
   </div>
 
-  <!-- Controles táctiles -->
   <div class="controls">
     <button class="move-btn up" data-dir="forward">▲</button>
     <button class="move-btn left" data-dir="left">◀</button>
@@ -114,7 +110,6 @@
     background="color: #111111"
     renderer="antialias: false; colorManagement: true">
 
-    <!-- Iluminación -->
     <a-light type="ambient" color="#FFFFFF" intensity="1"></a-light>
 
     <a-light
@@ -153,14 +148,13 @@
       color="#202020">
     </a-box>
 
-    <!-- Escultura 3D original -->
-    <a-entity
-      position="0 0 -3"
-      rotation="0 90 0">
+    <!-- Escultura 3D -->
+    <a-entity position="0 0 -3" rotation="0 90 0">
 
       <a-entity
+        id="escultura"
         gltf-model="modelos/Untitled.glb"
-        position="0 0 0"
+        ajustar-al-piso
         scale="0.1 0.1 0.1">
       </a-entity>
 
@@ -174,7 +168,7 @@
       width="5">
     </a-text>
 
-    <!-- Cámara y movimiento -->
+    <!-- Cámara -->
     <a-entity
       id="cameraRig"
       position="0 0 2"
@@ -190,6 +184,29 @@
   </a-scene>
 
   <script>
+    // Ajusta automáticamente la base del modelo al piso
+    AFRAME.registerComponent('ajustar-al-piso', {
+      init: function () {
+        this.el.addEventListener('model-loaded', () => {
+          const modelo = this.el.getObject3D('mesh');
+
+          if (!modelo) return;
+
+          modelo.updateMatrixWorld(true);
+
+          const caja = new THREE.Box3().setFromObject(modelo);
+          const centro = caja.getCenter(new THREE.Vector3());
+
+          modelo.position.x -= centro.x;
+          modelo.position.z -= centro.z;
+          modelo.position.y -= caja.min.y;
+
+          modelo.updateMatrixWorld(true);
+        });
+      }
+    });
+
+    // Movimiento para PC y celular
     AFRAME.registerComponent('mobile-movement', {
       init: function () {
         this.directions = {
@@ -200,8 +217,7 @@
         };
 
         this.speed = 0.004;
-        this.camera = document.querySelector('[camera]');
-
+        this.camera = this.el.querySelector('[camera]');
         this.buttons = document.querySelectorAll('.move-btn');
 
         this.buttons.forEach((button) => {
@@ -224,14 +240,10 @@
 
         this.keyHandler = (event) => {
           const keys = {
-            KeyW: 'forward',
-            ArrowUp: 'forward',
-            KeyS: 'backward',
-            ArrowDown: 'backward',
-            KeyA: 'left',
-            ArrowLeft: 'left',
-            KeyD: 'right',
-            ArrowRight: 'right'
+            KeyW: 'forward', ArrowUp: 'forward',
+            KeyS: 'backward', ArrowDown: 'backward',
+            KeyA: 'left', ArrowLeft: 'left',
+            KeyD: 'right', ArrowRight: 'right'
           };
 
           if (keys[event.code]) {
@@ -241,14 +253,10 @@
 
         this.keyUpHandler = (event) => {
           const keys = {
-            KeyW: 'forward',
-            ArrowUp: 'forward',
-            KeyS: 'backward',
-            ArrowDown: 'backward',
-            KeyA: 'left',
-            ArrowLeft: 'left',
-            KeyD: 'right',
-            ArrowRight: 'right'
+            KeyW: 'forward', ArrowUp: 'forward',
+            KeyS: 'backward', ArrowDown: 'backward',
+            KeyA: 'left', ArrowLeft: 'left',
+            KeyD: 'right', ArrowRight: 'right'
           };
 
           if (keys[event.code]) {
@@ -261,7 +269,7 @@
       },
 
       tick: function (time, delta) {
-        if (!this.camera || !this.camera.object3D) return;
+        if (!this.camera) return;
 
         const yaw = this.camera.object3D.rotation.y;
         const step = this.speed * Math.min(delta, 50);
