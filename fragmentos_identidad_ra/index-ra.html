@@ -7,10 +7,7 @@
 
   <title>Equilibrio geométrico | Realidad Aumentada</title>
 
-  <!-- A-Frame -->
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-
-  <!-- AR.js para A-Frame -->
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
 
   <style>
@@ -69,20 +66,48 @@
       smooth="true"
       smoothCount="5">
 
-      <!-- Escultura 3D -->
-      <a-entity
-        gltf-model="#obra"
-        position="0 0 0"
-        scale="0.025 0.025 0.025"
-        rotation="0 0 0">
+      <!-- Contenedor de la escultura -->
+      <a-entity position="0 0 0">
+
+        <a-entity
+          id="escultura"
+          gltf-model="#obra"
+          ajustar-al-marcador
+          scale="0.025 0.025 0.025"
+          rotation="0 0 0">
+        </a-entity>
+
       </a-entity>
 
     </a-marker>
 
-    <!-- Cámara -->
     <a-entity camera></a-entity>
 
   </a-scene>
+
+  <script>
+    AFRAME.registerComponent('ajustar-al-marcador', {
+      init: function () {
+        this.el.addEventListener('model-loaded', () => {
+          const modelo = this.el.getObject3D('mesh');
+
+          if (!modelo) return;
+
+          modelo.updateMatrixWorld(true);
+
+          const caja = new THREE.Box3().setFromObject(modelo);
+          const centro = caja.getCenter(new THREE.Vector3());
+
+          // Centrar la escultura y apoyar su base en el marcador
+          modelo.position.x -= centro.x;
+          modelo.position.z -= centro.z;
+          modelo.position.y -= caja.min.y;
+
+          modelo.updateMatrixWorld(true);
+        });
+      }
+    });
+  </script>
 
 </body>
 </html>
