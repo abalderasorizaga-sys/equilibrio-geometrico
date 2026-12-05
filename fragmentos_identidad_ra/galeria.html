@@ -10,9 +10,7 @@
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -42,7 +40,6 @@
       margin-bottom: 4px;
     }
 
-    /* Controles táctiles */
     .controls {
       position: fixed;
       z-index: 20;
@@ -70,25 +67,10 @@
       background: #e32636;
     }
 
-    .up {
-      grid-column: 2;
-      grid-row: 1;
-    }
-
-    .left {
-      grid-column: 1;
-      grid-row: 2;
-    }
-
-    .down {
-      grid-column: 2;
-      grid-row: 2;
-    }
-
-    .right {
-      grid-column: 3;
-      grid-row: 2;
-    }
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
 
     .help {
       position: fixed;
@@ -114,7 +96,7 @@
     Galería de arte virtual | Explora la exposición.
   </div>
 
-  <!-- Controles para celular -->
+  <!-- Controles táctiles -->
   <div class="controls">
     <button class="move-btn up" data-dir="forward">▲</button>
     <button class="move-btn left" data-dir="left">◀</button>
@@ -133,11 +115,7 @@
     renderer="antialias: false; colorManagement: true">
 
     <!-- Iluminación -->
-    <a-light
-      type="ambient"
-      color="#FFFFFF"
-      intensity="1">
-    </a-light>
+    <a-light type="ambient" color="#FFFFFF" intensity="1"></a-light>
 
     <a-light
       type="directional"
@@ -155,47 +133,40 @@
     </a-plane>
 
     <!-- Paredes -->
-    <a-box
-      position="0 2 -5"
-      width="12"
-      height="4"
-      depth="0.2"
+    <a-box position="0 2 -5"
+      width="12" height="4" depth="0.2"
       color="#202020">
     </a-box>
 
-    <a-box
-      position="-6 2 0"
-      width="0.2"
-      height="4"
-      depth="10"
+    <a-box position="-6 2 0"
+      width="0.2" height="4" depth="10"
       color="#202020">
     </a-box>
 
-    <a-box
-      position="6 2 0"
-      width="0.2"
-      height="4"
-      depth="10"
+    <a-box position="6 2 0"
+      width="0.2" height="4" depth="10"
       color="#202020">
     </a-box>
 
-    <a-box
-      position="0 2 5"
-      width="12"
-      height="4"
-      depth="0.2"
+    <a-box position="0 2 5"
+      width="12" height="4" depth="0.2"
       color="#202020">
     </a-box>
 
     <!-- Escultura 3D original -->
     <a-entity
-      gltf-model="modelos/Untitled.glb"
-      position="0 1.5 -3"
-      scale="0.1 0.1 0.1"
+      position="0 0 -3"
       rotation="0 90 0">
+
+      <a-entity
+        gltf-model="modelos/Untitled.glb"
+        position="0 0 0"
+        scale="0.1 0.1 0.1">
+      </a-entity>
+
     </a-entity>
 
-    <!-- Título de exposición -->
+    <!-- Título -->
     <a-text
       value="EQUILIBRIO GEOMETRICO"
       position="-2.2 3.2 -4.8"
@@ -203,7 +174,7 @@
       width="5">
     </a-text>
 
-    <!-- Movimiento y cámara -->
+    <!-- Cámara y movimiento -->
     <a-entity
       id="cameraRig"
       position="0 0 2"
@@ -229,7 +200,6 @@
         };
 
         this.speed = 0.004;
-
         this.camera = document.querySelector('[camera]');
 
         this.buttons = document.querySelectorAll('.move-btn');
@@ -299,23 +269,26 @@
         let forward = 0;
         let sideways = 0;
 
-        if (this.directions.forward) forward += 1;
-        if (this.directions.backward) forward -= 1;
-        if (this.directions.right) sideways += 1;
-        if (this.directions.left) sideways -= 1;
+        if (this.directions.forward) forward++;
+        if (this.directions.backward) forward--;
+        if (this.directions.right) sideways++;
+        if (this.directions.left) sideways--;
 
         const length = Math.hypot(forward, sideways);
-
-        if (length === 0) return;
+        if (!length) return;
 
         forward /= length;
         sideways /= length;
 
-        const x =
-          (-Math.sin(yaw) * forward + Math.cos(yaw) * sideways) * step;
+        const x = (
+          -Math.sin(yaw) * forward +
+          Math.cos(yaw) * sideways
+        ) * step;
 
-        const z =
-          (-Math.cos(yaw) * forward - Math.sin(yaw) * sideways) * step;
+        const z = (
+          -Math.cos(yaw) * forward -
+          Math.sin(yaw) * sideways
+        ) * step;
 
         this.el.object3D.position.x += x;
         this.el.object3D.position.z += z;
