@@ -3,14 +3,21 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-  <title>Equilibrio geométrico | Prueba AR</title>
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0,
+        maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+  <title>Equilibrio geométrico | Realidad Aumentada</title>
 
   <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/aframe/build/aframe-ar.js"></script>
 
   <style>
+    * {
+      box-sizing: border-box;
+    }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -18,15 +25,52 @@
       padding: 0;
       overflow: hidden;
       position: fixed;
+      top: 0;
+      left: 0;
+      background: transparent;
+      font-family: Arial, sans-serif;
     }
 
+    /* Video de la cámara */
+    #arjs-video {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      object-fit: fill !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      z-index: 0 !important;
+      display: block !important;
+    }
+
+    /* Escena de realidad aumentada */
     a-scene {
       position: fixed !important;
       top: 0 !important;
       left: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
       margin: 0 !important;
+      padding: 0 !important;
+      z-index: 1 !important;
+      background: transparent !important;
+    }
+
+    a-scene canvas {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+      z-index: 1 !important;
     }
 
     .info {
@@ -35,13 +79,19 @@
       top: 12px;
       left: 12px;
       right: 12px;
-      padding: 12px;
-      background: rgba(0,0,0,.75);
+      padding: 12px 15px;
+      background: rgba(0, 0, 0, 0.75);
       color: white;
-      font-family: Arial, sans-serif;
       border-left: 4px solid #e32636;
       border-radius: 6px;
+      font-size: 13px;
       pointer-events: none;
+    }
+
+    .info strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 5px;
     }
   </style>
 </head>
@@ -50,30 +100,102 @@
 
   <div class="info">
     <strong>EQUILIBRIO GEOMÉTRICO</strong>
-    Prueba de alineación del marcador Hiro.
+    Realidad aumentada | Apunta la cámara al marcador Hiro.
   </div>
 
   <a-scene
     embedded
     vr-mode-ui="enabled: false"
-    renderer="antialias: false; alpha: true"
+    renderer="antialias: false; alpha: true; colorManagement: true"
     arjs="sourceType: webcam; trackingMethod: best; debugUIEnabled: false;">
 
-    <a-marker preset="hiro" smooth="false">
+    <a-assets timeout="20000">
+      <a-asset-item
+        id="obra"
+        src="modelos/Untitled.glb">
+      </a-asset-item>
+    </a-assets>
 
-      <a-box
-        position="0 0.5 0"
-        width="0.5"
-        height="0.5"
-        depth="0.5"
-        material="color: red; shader: flat">
-      </a-box>
+    <a-marker
+      preset="hiro"
+      smooth="false">
+
+      <a-entity
+        id="escultura"
+        gltf-model="#obra"
+        ajustar-al-marcador
+        position="0 0 0"
+        scale="0.025 0.025 0.025"
+        rotation="0 0 0">
+      </a-entity>
 
     </a-marker>
 
     <a-entity camera></a-entity>
 
   </a-scene>
+
+  <script>
+    AFRAME.registerComponent('ajustar-al-marcador', {
+
+      init: function () {
+
+        this.el.addEventListener('model-loaded', () => {
+
+          const modelo = this.el.getObject3D('mesh');
+
+          if (!modelo) return;
+
+          modelo.updateMatrixWorld(true);
+
+          const cajaMundo = new THREE.Box3().setFromObject(modelo);
+
+          const inversa = new THREE.Matrix4()
+            .copy(modelo.matrixWorld)
+            .invert();
+
+          const esquinas = [];
+
+          for (let x = 0; x < 2; x++) {
+            for (let y = 0; y < 2; y++) {
+              for (let z = 0; z < 2; z++) {
+
+                esquinas.push(
+                  new THREE.Vector3(
+                    x ? cajaMundo.max.x : cajaMundo.min.x,
+                    y ? cajaMundo.max.y : cajaMundo.min.y,
+                    z ? cajaMundo.max.z : cajaMundo.min.z
+                  ).applyMatrix4(inversa)
+                );
+
+              }
+            }
+          }
+
+          const limites = new THREE.Box3().setFromPoints(esquinas);
+
+          const centro = limites.getCenter(new THREE.Vector3());
+
+          modelo.position.x -= centro.x;
+          modelo.position.z -= centro.z;
+          modelo.position.y -= limites.min.y;
+
+          modelo.updateMatrixWorld(true);
+
+        });
+
+      }
+
+    });
+
+    // Reajuste de pantalla al cambiar orientación
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        window.dispatchEvent(new Event('resize'));
+      }, 500);
+    });
+
+  </script>
 
 </body>
 </html>
