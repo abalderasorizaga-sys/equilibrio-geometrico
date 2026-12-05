@@ -66,21 +66,19 @@
       smooth="true"
       smoothCount="5">
 
-      <!-- Contenedor de la escultura -->
-      <a-entity position="0 0 0">
-
-        <a-entity
-          id="escultura"
-          gltf-model="#obra"
-          ajustar-al-marcador
-          scale="0.025 0.025 0.025"
-          rotation="0 0 0">
-        </a-entity>
-
+      <!-- Escultura centrada -->
+      <a-entity
+        id="escultura"
+        gltf-model="#obra"
+        ajustar-al-marcador
+        position="0 0 0"
+        scale="0.025 0.025 0.025"
+        rotation="0 0 0">
       </a-entity>
 
     </a-marker>
 
+    <!-- Cámara -->
     <a-entity camera></a-entity>
 
   </a-scene>
@@ -89,19 +87,44 @@
     AFRAME.registerComponent('ajustar-al-marcador', {
       init: function () {
         this.el.addEventListener('model-loaded', () => {
+
           const modelo = this.el.getObject3D('mesh');
 
           if (!modelo) return;
 
           modelo.updateMatrixWorld(true);
 
-          const caja = new THREE.Box3().setFromObject(modelo);
-          const centro = caja.getCenter(new THREE.Vector3());
+          // Calcular los límites del modelo
+          const cajaMundo = new THREE.Box3().setFromObject(modelo);
 
-          // Centrar la escultura y apoyar su base en el marcador
+          // Convertir los límites al espacio local del modelo
+          const inversa = new THREE.Matrix4()
+            .copy(modelo.matrixWorld)
+            .invert();
+
+          const esquinas = [];
+
+          for (let x = 0; x < 2; x++) {
+            for (let y = 0; y < 2; y++) {
+              for (let z = 0; z < 2; z++) {
+                esquinas.push(
+                  new THREE.Vector3(
+                    x ? cajaMundo.max.x : cajaMundo.min.x,
+                    y ? cajaMundo.max.y : cajaMundo.min.y,
+                    z ? cajaMundo.max.z : cajaMundo.min.z
+                  ).applyMatrix4(inversa)
+                );
+              }
+            }
+          }
+
+          const limites = new THREE.Box3().setFromPoints(esquinas);
+          const centro = limites.getCenter(new THREE.Vector3());
+
+          // Centrar horizontalmente y apoyar la base
           modelo.position.x -= centro.x;
           modelo.position.z -= centro.z;
-          modelo.position.y -= caja.min.y;
+          modelo.position.y -= limites.min.y;
 
           modelo.updateMatrixWorld(true);
         });
