@@ -38,6 +38,46 @@
       margin-bottom: 5px;
     }
   </style>
+
+  <script>
+    AFRAME.registerComponent('centrar-modelo', {
+      init: function () {
+        this.el.addEventListener('model-loaded', () => {
+          const modelo = this.el.getObject3D('mesh');
+
+          if (!modelo) return;
+
+          modelo.updateMatrixWorld(true);
+
+          // Obtener los límites reales de la escultura
+          const caja = new THREE.Box3().setFromObject(modelo);
+
+          if (caja.isEmpty()) return;
+
+          // Convertir el centro y la base a coordenadas locales
+          const inversa = new THREE.Matrix4()
+            .copy(modelo.matrixWorld)
+            .invert();
+
+          const centro = caja.getCenter(new THREE.Vector3())
+            .applyMatrix4(inversa);
+
+          const base = new THREE.Vector3(
+            caja.min.x,
+            caja.min.y,
+            caja.min.z
+          ).applyMatrix4(inversa);
+
+          // Centrar la escultura sobre el marcador
+          modelo.position.x -= centro.x;
+          modelo.position.z -= centro.z;
+          modelo.position.y -= base.y;
+
+          modelo.updateMatrixWorld(true);
+        });
+      }
+    });
+  </script>
 </head>
 
 <body>
@@ -50,87 +90,42 @@
   <a-scene
     embedded
     vr-mode-ui="enabled: false"
-    renderer="antialias: false; alpha: true; colorManagement: true"
+    renderer="antialias: true; alpha: true; colorManagement: true"
     arjs="sourceType: webcam; trackingMethod: best; debugUIEnabled: false;">
 
-    <a-assets timeout="15000">
+    <a-assets timeout="20000">
       <a-asset-item
         id="obra"
         src="modelos/Untitled.glb">
       </a-asset-item>
     </a-assets>
 
-    <!-- Marcador Hiro -->
+    <!-- Marcador de realidad aumentada -->
     <a-marker
       preset="hiro"
       smooth="true"
-      smoothCount="5">
+      smoothCount="3"
+      smoothTolerance="0.01">
 
-      <!-- Escultura centrada -->
-      <a-entity
-        id="escultura"
-        gltf-model="#obra"
-        ajustar-al-marcador
-        position="0 0 0"
-        scale="0.025 0.025 0.025"
-        rotation="0 0 0">
+      <!-- Punto de anclaje: centro del marcador -->
+      <a-entity position="0 0 0">
+
+        <!-- Modelo 3D -->
+        <a-entity
+          id="modelo3d"
+          gltf-model="#obra"
+          centrar-modelo
+          position="0 0 0"
+          scale="0.025 0.025 0.025"
+          rotation="0 0 0">
+        </a-entity>
+
       </a-entity>
-
     </a-marker>
 
-    <!-- Cámara -->
     <a-entity camera></a-entity>
 
   </a-scene>
-
-  <script>
-    AFRAME.registerComponent('ajustar-al-marcador', {
-      init: function () {
-        this.el.addEventListener('model-loaded', () => {
-
-          const modelo = this.el.getObject3D('mesh');
-
-          if (!modelo) return;
-
-          modelo.updateMatrixWorld(true);
-
-          // Calcular los límites del modelo
-          const cajaMundo = new THREE.Box3().setFromObject(modelo);
-
-          // Convertir los límites al espacio local del modelo
-          const inversa = new THREE.Matrix4()
-            .copy(modelo.matrixWorld)
-            .invert();
-
-          const esquinas = [];
-
-          for (let x = 0; x < 2; x++) {
-            for (let y = 0; y < 2; y++) {
-              for (let z = 0; z < 2; z++) {
-                esquinas.push(
-                  new THREE.Vector3(
-                    x ? cajaMundo.max.x : cajaMundo.min.x,
-                    y ? cajaMundo.max.y : cajaMundo.min.y,
-                    z ? cajaMundo.max.z : cajaMundo.min.z
-                  ).applyMatrix4(inversa)
-                );
-              }
-            }
-          }
-
-          const limites = new THREE.Box3().setFromPoints(esquinas);
-          const centro = limites.getCenter(new THREE.Vector3());
-
-          // Centrar horizontalmente y apoyar la base
-          modelo.position.x -= centro.x;
-          modelo.position.z -= centro.z;
-          modelo.position.y -= limites.min.y;
-
-          modelo.updateMatrixWorld(true);
-        });
-      }
-    });
-  </script>
 
 </body>
 </html>
